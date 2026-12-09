@@ -7,10 +7,15 @@ export function supabase(): SupabaseClient {
     // En modo demo la "base de datos" es la propia app (ver src/app/rest).
     const demo = process.env.NEXT_PUBLIC_DEMO === "1";
     const url = demo ? window.location.origin : process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = demo ? "demo" : process.env.NEXT_PUBLIC_SUPABASE_KEY;
+    // Next solo reemplaza NEXT_PUBLIC_* si se leen con el nombre literal, por eso no se usa process.env[...].
+    const key = demo
+      ? "demo"
+      : process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+        process.env.NEXT_PUBLIC_SUPABASE_KEY;
     if (!url || !key) {
       throw new Error(
-        "Faltan NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_KEY (ver .env.example)",
+        "Faltan NEXT_PUBLIC_SUPABASE_URL y la key pública de Supabase (ver .env.example)",
       );
     }
     client = createClient(url, key);
